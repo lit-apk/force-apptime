@@ -1,6 +1,5 @@
 package top.lighilit.force_apptime
 
-import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.graphics.Color
@@ -10,6 +9,8 @@ import android.view.View
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.activity.ComponentActivity
+import androidx.activity.OnBackPressedCallback
 
 /**
  * Full-screen blocking page shown on top of a limited app whose daily time is up.
@@ -21,7 +22,7 @@ import android.widget.TextView
  * It can be launched from the background because holding SYSTEM_ALERT_WINDOW
  * exempts the app from background-activity-launch restrictions.
  */
-class BlockActivity : Activity() {
+class BlockActivity : ComponentActivity() {
 
     companion object {
         private const val EXTRA_APP_NAMES = "app_names"
@@ -43,6 +44,11 @@ class BlockActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                // Stay on the block page; Home/Recents remain the only way out.
+            }
+        })
         val names = intent.getStringExtra(EXTRA_APP_NAMES) ?: getString(R.string.block_default_app)
         setContentView(buildUi(names))
     }
@@ -55,11 +61,6 @@ class BlockActivity : Activity() {
     override fun onStop() {
         super.onStop()
         isShowing = false
-    }
-
-    @Deprecated("Deprecated in Java")
-    override fun onBackPressed() {
-        // Stay on the block page; Home/Recents remain the only way out.
     }
 
     private fun buildUi(names: String): View {
