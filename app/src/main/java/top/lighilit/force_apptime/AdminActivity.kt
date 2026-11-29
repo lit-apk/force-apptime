@@ -48,6 +48,7 @@ class AdminActivity : Activity() {
 
     private fun buildUi(): View {
         val scroll = ScrollView(this).apply { isFillViewport = true }
+        scroll.applySystemBarPadding()
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(12), dp(12), dp(12), dp(12))

@@ -18,7 +18,6 @@ import android.view.Gravity
 import android.widget.Button
 import android.widget.ImageButton
 import android.widget.LinearLayout
-import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 
@@ -35,12 +34,10 @@ class MainActivity : android.app.Activity() {
         dpm = getSystemService(Context.DEVICE_POLICY_SERVICE) as DevicePolicyManager
         adminComponent = ComponentName(this, DeviceAdminReceiver::class.java)
 
-        val scroll = ScrollView(this).apply {
-            isFillViewport = true
-        }
-        val column = LinearLayout(this).apply {
+        val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
         }
+        root.applySystemBarPadding()
         val header = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -80,10 +77,9 @@ class MainActivity : android.app.Activity() {
         content.addView(statusText)
         content.addView(setupButton)
         content.addView(adminBtn)
-        column.addView(header)
-        column.addView(content, LinearLayout.LayoutParams(-1, 0, 1f))
-        scroll.addView(column, LinearLayout.LayoutParams(-1, -1))
-        setContentView(scroll)
+        root.addView(header)
+        root.addView(content, LinearLayout.LayoutParams(-1, 0, 1f))
+        setContentView(root)
         TimeLimitEnforcer.ensureChannels(this)
     }
 
