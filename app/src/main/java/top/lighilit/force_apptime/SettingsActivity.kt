@@ -29,15 +29,15 @@ class SettingsActivity : Activity() {
             setPadding(dp(12), dp(12), dp(12), dp(12))
         }
         root.addView(TextView(this).apply {
-            text = "Settings"
+            text = getString(R.string.settings_title)
             textSize = 20f
             setPadding(0, 0, 0, dp(8))
         })
 
         addToggle(
             root,
-            title = "Status notification",
-            description = "Show a quiet ongoing notification with current usage and the last check time.",
+            title = getString(R.string.settings_status_notification_title),
+            description = getString(R.string.settings_status_notification_desc),
             checked = AppSettings.statusNotificationEnabled(this)
         ) { enabled ->
             AppSettings.setStatusNotificationEnabled(this, enabled)
@@ -46,8 +46,8 @@ class SettingsActivity : Activity() {
 
         addToggle(
             root,
-            title = "Extended hint on block page",
-            description = "On the time-exceeded page, explain how to extend today's limit and offer an \"Open Force AppTime\" button.",
+            title = getString(R.string.settings_extend_hint_title),
+            description = getString(R.string.settings_extend_hint_desc, getString(R.string.app_name)),
             checked = AppSettings.extendHintEnabled(this)
         ) { enabled ->
             AppSettings.setExtendHintEnabled(this, enabled)
@@ -55,9 +55,8 @@ class SettingsActivity : Activity() {
 
         addToggle(
             root,
-            title = "Restart after task removal",
-            description = "Restart the monitor after Force AppTime is removed from Recents. " +
-                "Needs Xiaomi Autostart; turning this off drops that requirement.",
+            title = getString(R.string.settings_restart_title),
+            description = getString(R.string.settings_restart_desc, getString(R.string.app_name)),
             checked = AppSettings.restartOnTaskRemoved(this)
         ) { enabled ->
             AppSettings.setRestartOnTaskRemoved(this, enabled)

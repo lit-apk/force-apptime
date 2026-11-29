@@ -44,14 +44,14 @@ class MainActivity : android.app.Activity() {
             setPadding(dp(20), dp(16), dp(12), dp(8))
         }
         val title = TextView(this).apply {
-            text = "Force AppTime"
+            text = getString(R.string.app_name)
             textSize = 28f
         }
         header.addView(title, LinearLayout.LayoutParams(0, -2, 1f))
         header.addView(ImageButton(this).apply {
             setImageResource(R.drawable.ic_settings)
             background = null
-            contentDescription = "Settings"
+            contentDescription = getString(R.string.main_settings_desc)
             imageTintList = primaryTextTint()
             setOnClickListener { startActivity(Intent(this@MainActivity, SettingsActivity::class.java)) }
         }, LinearLayout.LayoutParams(dp(48), dp(48)))
@@ -66,12 +66,12 @@ class MainActivity : android.app.Activity() {
             gravity = Gravity.CENTER
         }
         setupButton = Button(this).apply {
-            text = "Set Up"
+            text = getString(R.string.main_set_up)
             setOnClickListener { doNextSetupStep() }
         }
         setupButtonDefaultBackground = setupButton.background
         val adminBtn = Button(this).apply {
-            text = "Manage Limits"
+            text = getString(R.string.main_manage_limits)
             setOnClickListener { startActivity(Intent(this@MainActivity, AdminActivity::class.java)) }
         }
         content.addView(statusText)
@@ -104,31 +104,32 @@ class MainActivity : android.app.Activity() {
         try {
             UsageMonitorService.start(this)
         } catch (error: Exception) {
-            Toast.makeText(this, "Could not start monitoring: ${error.message}", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, getString(R.string.main_could_not_start, error.message), Toast.LENGTH_LONG).show()
         }
     }
 
     private fun updateStatus() {
+        val appName = getString(R.string.app_name)
         val missing = mutableListOf<String>()
-        if (!isAdminActive()) missing += "device admin"
-        if (!UsageTracker.isUsageAccessGranted(this)) missing += "usage access for Force AppTime"
-        if (!canPostNotifications()) missing += "notifications"
-        if (!BackgroundAccess.isUnrestricted(this)) missing += "battery: no restrictions for Force AppTime"
-        if (!BackgroundAccess.isBgActivityStartAllowed(this)) missing += "Xiaomi: open new windows while running in the background"
-        if (AppSettings.restartOnTaskRemoved(this) && !BackgroundAccess.isAutostartAllowed(this)) missing += "Xiaomi: Autostart for Force AppTime"
-        if (!Settings.canDrawOverlays(this)) missing += "display over other apps for Force AppTime"
+        if (!isAdminActive()) missing += getString(R.string.main_missing_admin)
+        if (!UsageTracker.isUsageAccessGranted(this)) missing += getString(R.string.main_missing_usage_access, appName)
+        if (!canPostNotifications()) missing += getString(R.string.main_missing_notifications)
+        if (!BackgroundAccess.isUnrestricted(this)) missing += getString(R.string.main_missing_battery, appName)
+        if (!BackgroundAccess.isBgActivityStartAllowed(this)) missing += getString(R.string.main_missing_bg_window)
+        if (AppSettings.restartOnTaskRemoved(this) && !BackgroundAccess.isAutostartAllowed(this)) missing += getString(R.string.main_missing_autostart, appName)
+        if (!Settings.canDrawOverlays(this)) missing += getString(R.string.main_missing_overlay, appName)
         statusText.text = if (missing.isEmpty()) {
-            "All set! Monitoring is active."
+            getString(R.string.main_status_all_set)
         } else {
-            "Still needed:\n" + missing.joinToString("\n") { "• $it" }
+            getString(R.string.main_status_still_needed, missing.joinToString("\n") { "• $it" })
         }
         if (missing.isEmpty()) {
-            setupButton.text = "Re-check"
+            setupButton.text = getString(R.string.main_recheck)
             setupButton.background = null
             setupButton.textSize = 12f
             setupButton.alpha = 0.6f
         } else {
-            setupButton.text = "Continue Setup"
+            setupButton.text = getString(R.string.main_continue_setup)
             setupButton.background = setupButtonDefaultBackground
             setupButton.textSize = 14f
             setupButton.alpha = 1f
@@ -148,7 +149,7 @@ class MainActivity : android.app.Activity() {
             !Settings.canDrawOverlays(this) -> showOverlayHint()
             else -> {
                 maybeStartMonitoring()
-                Toast.makeText(this, "Monitoring active", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, getString(R.string.main_monitoring_active), Toast.LENGTH_SHORT).show()
                 updateStatus()
             }
         }
@@ -156,102 +157,69 @@ class MainActivity : android.app.Activity() {
 
     private fun showUsageAccessHint() {
         AlertDialog.Builder(this)
-            .setTitle("Grant Usage Access")
-            .setMessage(
-                "The next page (\"Usage access\") only lists apps that requested it - ignore the others.\n\n" +
-                    "Find \"Force AppTime\" in the list, tap it, then turn ON \"Permit usage access\".\n\n" +
-                    "Only Force AppTime needs this toggle. The apps you want to limit need nothing - " +
-                    "this lets Force AppTime read their daily usage time."
-            )
-            .setPositiveButton("Open Settings") { _, _ ->
+            .setTitle(R.string.usage_access_title)
+            .setMessage(getString(R.string.usage_access_message, getString(R.string.app_name)))
+            .setPositiveButton(R.string.action_open_settings) { _, _ ->
                 startActivity(UsageTracker.getUsageIntent())
             }
-            .setNegativeButton("Not now", null)
+            .setNegativeButton(R.string.action_not_now, null)
             .show()
     }
 
     private fun showBatteryHint() {
         AlertDialog.Builder(this)
-            .setTitle("Remove Battery Restrictions")
+            .setTitle(R.string.battery_title)
             .setMessage(
-                "The monitor must keep running in the background to enforce limits - with battery " +
-                    "restrictions Android may kill it and limits stop working.\n\n" +
-                    (
-                        if (BackgroundAccess.isXiaomi()) {
-                            "On Xiaomi/Redmi/POCO the next page is \"Battery saver\" - choose \"No restrictions\".\n" +
-                                "Also lock Force AppTime in Recents (long-press its card -> Lock) so clearing " +
-                                "Recents does not kill the monitor.\n\n"
-                        } else {
-                            "On the next page, allow Force AppTime to ignore battery optimizations.\n\n"
-                        }
-                        ) +
-                    "Only Force AppTime needs this; other apps are unaffected."
+                getString(
+                    if (BackgroundAccess.isXiaomi()) R.string.battery_message_xiaomi
+                    else R.string.battery_message,
+                    getString(R.string.app_name)
+                )
             )
-            .setPositiveButton("Open Settings") { _, _ ->
+            .setPositiveButton(R.string.action_open_settings) { _, _ ->
                 BackgroundAccess.request(this)
             }
-            .setNegativeButton("Not now", null)
+            .setNegativeButton(R.string.action_not_now, null)
             .show()
     }
 
     private fun showBgWindowHint() {
         AlertDialog.Builder(this)
-            .setTitle("Allow Opening New Windows in Background")
-            .setMessage(
-                "On Xiaomi/Redmi/POCO (MIUI/HyperOS) a separate per-app switch controls whether " +
-                    "apps may open windows while running in the background - independent of the " +
-                    "overlay permission. Without it the blocking page cannot appear over a limited app.\n\n" +
-                    "Next page: open \"Force AppTime\" -> Permissions / Other permissions -> enable " +
-                    "\"Open new windows while running in the background\".\n\n" +
-                    "Also enable \"Allow display over other apps\" there - both are required on MIUI/HyperOS."
-            )
-            .setPositiveButton("Open Settings") { _, _ ->
+            .setTitle(R.string.bg_window_title)
+            .setMessage(getString(R.string.bg_window_message, getString(R.string.app_name)))
+            .setPositiveButton(R.string.action_open_settings) { _, _ ->
                 BackgroundAccess.markBgWindowAcknowledged(this)
                 BackgroundAccess.openAppSettings(this)
             }
-            .setNegativeButton("Not now", null)
+            .setNegativeButton(R.string.action_not_now, null)
             .show()
     }
 
     private fun showAutostartHint() {
         AlertDialog.Builder(this)
-            .setTitle("Enable Autostart")
-            .setMessage(
-                "When task-removal restart is on, the monitor restarts itself after the app is " +
-                    "removed from Recents. On Xiaomi/Redmi/POCO that only works if MIUI/HyperOS " +
-                    "allows the app to autostart.\n\n" +
-                    "Next page: open \"Force AppTime\" -> enable \"Autostart\"."
-            )
-            .setPositiveButton("Open Settings") { _, _ ->
+            .setTitle(R.string.autostart_title)
+            .setMessage(getString(R.string.autostart_message, getString(R.string.app_name)))
+            .setPositiveButton(R.string.action_open_settings) { _, _ ->
                 BackgroundAccess.markAutostartAcknowledged(this)
                 BackgroundAccess.openAppSettings(this)
             }
-            .setNegativeButton("Not now", null)
+            .setNegativeButton(R.string.action_not_now, null)
             .show()
     }
 
     private fun showOverlayHint() {
         AlertDialog.Builder(this)
-            .setTitle("Allow Display Over Other Apps")
+            .setTitle(R.string.overlay_title)
             .setMessage(
-                "On the next page, find \"Force AppTime\" and turn ON \"Allow display over other apps\".\n\n" +
-                    "This lets Force AppTime show a blocking page on top of a limited app when its daily time runs out, " +
-                    "so it cannot be kept using." +
-                    (
-                        if (BackgroundAccess.isXiaomi()) {
-                            "\n\nWhile there, also enable \"Open new windows while running in the background\" " +
-                                "under Other permissions - both are required on MIUI/HyperOS."
-                        } else {
-                            ""
-                        }
-                        )
+                getString(R.string.overlay_message, getString(R.string.app_name)) +
+                    if (BackgroundAccess.isXiaomi()) "\n\n" + getString(R.string.overlay_message_xiaomi_suffix) else ""
             )
-            .setPositiveButton("Open Settings") { _, _ ->
+            .setPositiveButton(R.string.action_open_settings) { _, _ ->
                 startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION).apply {
                     data = Uri.parse("package:$packageName")
                 })
             }
-            .setNegativeButton("Not now", null)
+            .setNegativeButton(R.string.action_not_now, null)
             .show()
     }
 

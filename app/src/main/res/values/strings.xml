@@ -1,3 +1,91 @@
-<resources>
-    <string name="app_name">Force AppTime</string>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="app_name" tools:ignore="MissingTranslation">Force AppTime</string>
+
+    <string name="action_open_settings">Open Settings</string>
+    <string name="action_not_now">Not now</string>
+    <string name="action_ok">OK</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_set">Set</string>
+
+    <string name="main_settings_desc">Settings</string>
+    <string name="main_set_up">Set Up</string>
+    <string name="main_manage_limits">Manage Limits</string>
+    <string name="main_recheck">Re-check</string>
+    <string name="main_continue_setup">Continue Setup</string>
+    <string name="main_monitoring_active">Monitoring active</string>
+    <string name="main_could_not_start">Could not start monitoring: %1$s</string>
+    <string name="main_status_all_set">All set! Monitoring is active.</string>
+    <string name="main_status_still_needed">Still needed:\n%1$s</string>
+    <string name="main_missing_admin">device admin</string>
+    <string name="main_missing_usage_access">usage access for %1$s</string>
+    <string name="main_missing_notifications">notifications</string>
+    <string name="main_missing_battery">battery: no restrictions for %1$s</string>
+    <string name="main_missing_bg_window">Xiaomi: open new windows while running in the background</string>
+    <string name="main_missing_autostart">Xiaomi: Autostart for %1$s</string>
+    <string name="main_missing_overlay">display over other apps for %1$s</string>
+
+    <string name="usage_access_title">Grant Usage Access</string>
+    <string name="usage_access_message">The next page (\"Usage access\") only lists apps that requested it - ignore the others.\n\nFind \"%1$s\" in the list, tap it, then turn ON \"Permit usage access\".\n\nOnly %1$s needs this toggle. The apps you want to limit need nothing - this lets %1$s read their daily usage time.</string>
+
+    <string name="battery_title">Remove Battery Restrictions</string>
+    <string name="battery_message">The monitor must keep running in the background to enforce limits - with battery restrictions Android may kill it and limits stop working.\n\nOn the next page, allow %1$s to ignore battery optimizations.\n\nOnly %1$s needs this; other apps are unaffected.</string>
+    <string name="battery_message_xiaomi">The monitor must keep running in the background to enforce limits - with battery restrictions Android may kill it and limits stop working.\n\nOn Xiaomi/Redmi/POCO the next page is \"Battery saver\" - choose \"No restrictions\".\nAlso lock %1$s in Recents (long-press its card -> Lock) so clearing Recents does not kill the monitor.\n\nOnly %1$s needs this; other apps are unaffected.</string>
+
+    <string name="bg_window_title">Allow Opening New Windows in Background</string>
+    <string name="bg_window_message">On Xiaomi/Redmi/POCO (MIUI/HyperOS) a separate per-app switch controls whether apps may open windows while running in the background - independent of the overlay permission. Without it the blocking page cannot appear over a limited app.\n\nNext page: open \"%1$s\" -> Permissions / Other permissions -> enable \"Open new windows while running in the background\".\n\nAlso enable \"Allow display over other apps\" there - both are required on MIUI/HyperOS.</string>
+
+    <string name="autostart_title">Enable Autostart</string>
+    <string name="autostart_message">When task-removal restart is on, the monitor restarts itself after the app is removed from Recents. On Xiaomi/Redmi/POCO that only works if MIUI/HyperOS allows the app to autostart.\n\nNext page: open \"%1$s\" -> enable \"Autostart\".</string>
+
+    <string name="overlay_title">Allow Display Over Other Apps</string>
+    <string name="overlay_message">On the next page, find \"%1$s\" and turn ON \"Allow display over other apps\".\n\nThis lets %1$s show a blocking page on top of a limited app when its daily time runs out, so it cannot be kept using.</string>
+    <string name="overlay_message_xiaomi_suffix">While there, also enable \"Open new windows while running in the background\" under Other permissions - both are required on MIUI/HyperOS.</string>
+
+    <string name="admin_label">Admin</string>
+    <string name="admin_title">%1$s - Manage Usage Limits</string>
+    <string name="admin_search_hint">Search apps</string>
+    <string name="admin_loading">Loading apps...</string>
+    <string name="admin_no_match">No apps match \"%1$s\"</string>
+    <string name="admin_app_tracked">✓ %1$s</string>
+    <string name="admin_app_untracked">"  %1$s"</string>
+    <string name="admin_adjust">Adjust</string>
+    <string name="admin_delete">DEL</string>
+    <string name="admin_add">Add</string>
+    <string name="admin_removed_limit">Removed limit for %1$s</string>
+    <string name="admin_today_usage">Today\'s usage: %1$s</string>
+    <string name="admin_limit">Limit: %1$s</string>
+    <string name="admin_exceeded_today">Already exceeded today</string>
+    <string name="admin_remaining">Remaining: %1$s</string>
+    <string name="admin_adjust_hint">e.g. 1h 30m 45s (bare number = minutes, min %1$s)</string>
+    <string name="admin_daily_limit_title">Daily limit for %1$s</string>
+    <string name="admin_invalid_duration">Invalid, try e.g. 1h 30m 45s</string>
+    <string name="admin_too_short">Too short: minimum %1$s (enforcement runs every %1$s)</string>
+    <string name="admin_limit_set">Limit set to %1$s</string>
+
+    <string name="settings_title">Settings</string>
+    <string name="settings_status_notification_title">Status notification</string>
+    <string name="settings_status_notification_desc">Show a quiet ongoing notification with current usage and the last check time.</string>
+    <string name="settings_extend_hint_title">Extended hint on block page</string>
+    <string name="settings_extend_hint_desc">On the time-exceeded page, explain how to extend today\'s limit and offer an \"Open %1$s\" button.</string>
+    <string name="settings_restart_title">Restart after task removal</string>
+    <string name="settings_restart_desc">Restart the monitor after %1$s is removed from Recents. Needs Xiaomi Autostart; turning this off drops that requirement.</string>
+
+    <string name="block_default_app">the limited app</string>
+    <string name="block_title">Time Exceeded</string>
+    <string name="block_message">Daily limit reached for %1$s.\n\nYou cannot keep using this app today.</string>
+    <string name="block_extend_hint">To extend today\'s limit, open %1$s.</string>
+    <string name="block_open_app">Open %1$s</string>
+
+    <string name="channel_status">Status</string>
+    <string name="channel_exceeded">Time Exceeded</string>
+    <string name="channel_monitor">Monitoring</string>
+    <string name="notif_status_exceeded">Time limit reached for: %1$s</string>
+    <string name="notif_status_usage">%1$s: %2$s / %3$s</string>
+    <string name="notif_status_checked">%1$s • checked %2$s</string>
+    <string name="notif_exceeded_title">Time Exceeded</string>
+    <string name="notif_exceeded_text">Daily limit reached for %1$s</string>
+    <string name="service_monitoring">Monitoring usage limits</string>
+
+    <string name="device_admin_enabled">Device admin enabled</string>
+    <string name="device_admin_disabled">Device admin disabled</string>
 </resources>

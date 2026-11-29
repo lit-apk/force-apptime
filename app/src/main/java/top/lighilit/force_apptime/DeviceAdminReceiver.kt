@@ -9,7 +9,7 @@ class DeviceAdminReceiver : DeviceAdminReceiver() {
     override fun onEnabled(context: Context, intent: Intent) {
         super.onEnabled(context, intent)
         TimeLimitEnforcer.ensureChannels(context)
-        Toast.makeText(context, "Device admin enabled", Toast.LENGTH_SHORT).show()
+        Toast.makeText(context, context.getString(R.string.device_admin_enabled), Toast.LENGTH_SHORT).show()
         try {
             UsageMonitorService.start(context)
         } catch (_: Exception) {
@@ -19,6 +19,6 @@ class DeviceAdminReceiver : DeviceAdminReceiver() {
     override fun onDisabled(context: Context, intent: Intent) {
         super.onDisabled(context, intent)
         UsageMonitorService.stop(context)
-        Toast.makeText(context, "Device admin disabled", Toast.LENGTH_SHORT).show()
+        Toast.makeText(context, context.getString(R.string.device_admin_disabled), Toast.LENGTH_SHORT).show()
     }
 }

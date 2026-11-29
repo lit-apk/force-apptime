@@ -1,0 +1,89 @@
+<resources>
+    <string name="action_open_settings">打开设置</string>
+    <string name="action_not_now">暂不</string>
+    <string name="action_ok">确定</string>
+    <string name="action_cancel">取消</string>
+    <string name="action_set">设置</string>
+
+    <string name="main_settings_desc">设置</string>
+    <string name="main_set_up">开始设置</string>
+    <string name="main_manage_limits">管理限额</string>
+    <string name="main_recheck">重新检查</string>
+    <string name="main_continue_setup">继续设置</string>
+    <string name="main_monitoring_active">监控已启动</string>
+    <string name="main_could_not_start">无法启动监控：%1$s</string>
+    <string name="main_status_all_set">全部就绪！监控已启用。</string>
+    <string name="main_status_still_needed">还需要完成：\n%1$s</string>
+    <string name="main_missing_admin">设备管理器</string>
+    <string name="main_missing_usage_access">%1$s 的使用情况访问权限</string>
+    <string name="main_missing_notifications">通知权限</string>
+    <string name="main_missing_battery">电池：对 %1$s 不设限制</string>
+    <string name="main_missing_bg_window">小米：允许后台弹出界面</string>
+    <string name="main_missing_autostart">小米：%1$s 自启动</string>
+    <string name="main_missing_overlay">%1$s 的悬浮窗权限</string>
+
+    <string name="usage_access_title">授予使用情况访问权限</string>
+    <string name="usage_access_message">下一页（“使用情况访问”）只会列出申请过该权限的应用，其他应用可以忽略。\n\n在列表中找到“%1$s”，点进去，然后开启“允许使用情况访问”。\n\n只有 %1$s 需要开启此开关，你想限制的应用不需要任何设置——这能让 %1$s 读取它们的每日使用时长。</string>
+
+    <string name="battery_title">移除电池限制</string>
+    <string name="battery_message">监控必须在后台持续运行才能执行限额——如果受电池限制，Android 可能会终止它，限额就会失效。\n\n在下一页，允许 %1$s 忽略电池优化。\n\n只有 %1$s 需要这样设置，其他应用不受影响。</string>
+    <string name="battery_message_xiaomi">监控必须在后台持续运行才能执行限额——如果受电池限制，Android 可能会终止它，限额就会失效。\n\n在小米/Redmi/POCO 上，下一页是“省电策略”——请选择“无限制”。\n另外请在最近任务中锁定 %1$s（长按卡片 -> 锁定），这样清理最近任务时不会终止监控。\n\n只有 %1$s 需要这样设置，其他应用不受影响。</string>
+
+    <string name="bg_window_title">允许后台弹出界面</string>
+    <string name="bg_window_message">在小米/Redmi/POCO（MIUI/HyperOS）上，有一个独立的应用级开关控制应用能否在后台运行时弹出界面——它与悬浮窗权限相互独立。没有它，拦截页面无法显示在受限应用之上。\n\n下一页：打开“%1$s”-> 权限 / 其他权限 -> 开启“后台弹出界面”。\n\n同时请开启“显示悬浮窗”——在 MIUI/HyperOS 上两者都需要。</string>
+
+    <string name="autostart_title">启用自启动</string>
+    <string name="autostart_message">开启“任务移除后重启”后，监控会在应用从最近任务中被移除后自行重启。在小米/Redmi/POCO 上，只有 MIUI/HyperOS 允许应用自启动时才会生效。\n\n下一页：打开“%1$s”-> 开启“自启动”。</string>
+
+    <string name="overlay_title">允许显示在其他应用上层</string>
+    <string name="overlay_message">在下一页找到“%1$s”，开启“允许显示在其他应用上层”。\n\n这能让 %1$s 在受限应用当天的使用时间用完后，在其上方显示拦截页面，使其无法继续使用。</string>
+    <string name="overlay_message_xiaomi_suffix">在这里还请在“其他权限”下开启“后台弹出界面”——在 MIUI/HyperOS 上两者都需要。</string>
+
+    <string name="admin_label">管理</string>
+    <string name="admin_title">%1$s - 管理使用限额</string>
+    <string name="admin_search_hint">搜索应用</string>
+    <string name="admin_loading">正在加载应用…</string>
+    <string name="admin_no_match">没有匹配“%1$s”的应用</string>
+    <string name="admin_app_tracked">✓ %1$s</string>
+    <string name="admin_app_untracked">"  %1$s"</string>
+    <string name="admin_adjust">调整</string>
+    <string name="admin_delete">删除</string>
+    <string name="admin_add">添加</string>
+    <string name="admin_removed_limit">已移除 %1$s 的限额</string>
+    <string name="admin_today_usage">今日使用：%1$s</string>
+    <string name="admin_limit">限额：%1$s</string>
+    <string name="admin_exceeded_today">今日已超出</string>
+    <string name="admin_remaining">剩余：%1$s</string>
+    <string name="admin_adjust_hint">例如 1h 30m 45s（纯数字表示分钟，最小 %1$s）</string>
+    <string name="admin_daily_limit_title">%1$s 的每日限额</string>
+    <string name="admin_invalid_duration">无效，请尝试例如 1h 30m 45s</string>
+    <string name="admin_too_short">太短：最小 %1$s（每 %1$s 执行一次检查）</string>
+    <string name="admin_limit_set">限额已设为 %1$s</string>
+
+    <string name="settings_title">设置</string>
+    <string name="settings_status_notification_title">状态通知</string>
+    <string name="settings_status_notification_desc">显示一条安静的常驻通知，包含当前使用情况和上次检查时间。</string>
+    <string name="settings_extend_hint_title">拦截页面上的扩展提示</string>
+    <string name="settings_extend_hint_desc">在超时页面上说明如何延长今日限额，并提供“打开 %1$s”按钮。</string>
+    <string name="settings_restart_title">任务移除后重启</string>
+    <string name="settings_restart_desc">%1$s 从最近任务中被移除后重启监控。需要小米自启动；关闭此选项即可不再要求该权限。</string>
+
+    <string name="block_default_app">该受限应用</string>
+    <string name="block_title">时间已用完</string>
+    <string name="block_message">已达 %1$s 的每日限额。\n\n你今天不能再继续使用此应用。</string>
+    <string name="block_extend_hint">如需延长今日限额，请打开 %1$s。</string>
+    <string name="block_open_app">打开 %1$s</string>
+
+    <string name="channel_status">状态</string>
+    <string name="channel_exceeded">时间已用完</string>
+    <string name="channel_monitor">监控中</string>
+    <string name="notif_status_exceeded">已达到时间限额：%1$s</string>
+    <string name="notif_status_usage">%1$s：%2$s / %3$s</string>
+    <string name="notif_status_checked">%1$s • 检查于 %2$s</string>
+    <string name="notif_exceeded_title">时间已用完</string>
+    <string name="notif_exceeded_text">已达 %1$s 的每日限额</string>
+    <string name="service_monitoring">正在监控使用限额</string>
+
+    <string name="device_admin_enabled">设备管理器已启用</string>
+    <string name="device_admin_disabled">设备管理器已停用</string>
+</resources>

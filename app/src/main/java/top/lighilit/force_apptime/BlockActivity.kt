@@ -43,7 +43,7 @@ class BlockActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val names = intent.getStringExtra(EXTRA_APP_NAMES) ?: "the limited app"
+        val names = intent.getStringExtra(EXTRA_APP_NAMES) ?: getString(R.string.block_default_app)
         setContentView(buildUi(names))
     }
 
@@ -71,17 +71,14 @@ class BlockActivity : Activity() {
             setPadding(dp(32), dp(64), dp(32), dp(64))
         }
         val title = TextView(this).apply {
-            text = "⏳ Time Exceeded"
+            text = "⏳ " + getString(R.string.block_title)
             textSize = 32f
             setTextColor(Color.WHITE)
             gravity = Gravity.CENTER
         }
         val message = TextView(this).apply {
-            text = "Daily limit reached for $names.\n\nYou cannot keep using this app today." + if (extendHintEnabled) {
-                "\nTo extend today's limit, open Force AppTime."
-            } else {
-                ""
-            }
+            text = getString(R.string.block_message, names) +
+                if (extendHintEnabled) '\n' + getString(R.string.block_extend_hint, getString(R.string.app_name)) else ""
             textSize = 16f
             setTextColor(Color.LTGRAY)
             gravity = Gravity.CENTER
@@ -91,7 +88,7 @@ class BlockActivity : Activity() {
         root.addView(message)
         if (extendHintEnabled) {
             root.addView(Button(this).apply {
-                text = "Open Force AppTime"
+                text = getString(R.string.block_open_app, getString(R.string.app_name))
                 setOnClickListener {
                     startActivity(Intent(this@BlockActivity, AdminActivity::class.java))
                 }

@@ -41,13 +41,13 @@
         <activity
             android:name=".AdminActivity"
             android:exported="true"
-            android:label="Admin"
+            android:label="@string/admin_label"
             android:theme="@style/Theme.Force_apptime" />
 
         <activity
             android:name=".SettingsActivity"
             android:exported="false"
-            android:label="Settings"
+            android:label="@string/settings_title"
             android:theme="@style/Theme.Force_apptime" />
 
         <activity

@@ -54,12 +54,12 @@ class AdminActivity : Activity() {
             setPadding(dp(12), dp(12), dp(12), dp(12))
         }
         val header = TextView(this).apply {
-            text = "Force AppTime - Manage Usage Limits"
+            text = getString(R.string.admin_title, getString(R.string.app_name))
             textSize = 20f
             setPadding(0, 0, 0, dp(8))
         }
         searchInput = EditText(this).apply {
-            hint = "Search apps"
+            hint = getString(R.string.admin_search_hint)
             setSingleLine(true)
             addTextChangedListener(object : TextWatcher {
                 override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
@@ -81,7 +81,7 @@ class AdminActivity : Activity() {
         listContainer.removeAllViews()
         if (!appsLoaded) {
             listContainer.addView(TextView(this).apply {
-                text = "Loading apps..."
+                text = getString(R.string.admin_loading)
                 setPadding(0, dp(12), 0, 0)
             })
             return
@@ -93,7 +93,7 @@ class AdminActivity : Activity() {
         }
         if (apps.isEmpty()) {
             listContainer.addView(TextView(this).apply {
-                text = "No apps match \"$query\""
+                text = getString(R.string.admin_no_match, query)
                 setPadding(0, dp(12), 0, 0)
             })
             return
@@ -111,7 +111,7 @@ class AdminActivity : Activity() {
             setOnClickListener { showUsage(pkg, appName, tracked) }
         }
         row.addView(TextView(this).apply {
-            text = if (tracked) "✓ $appName" else "  $appName"
+            text = getString(if (tracked) R.string.admin_app_tracked else R.string.admin_app_untracked, appName)
             textSize = 15f
         }, LinearLayout.LayoutParams(0, -2, 1f))
         if (tracked) {
@@ -121,21 +121,25 @@ class AdminActivity : Activity() {
                 setPadding(dp(4), 0, dp(4), 0)
             })
             row.addView(Button(this).apply {
-                text = "Adjust"
+                text = getString(R.string.admin_adjust)
                 setOnClickListener { showAdjustDialog(pkg, appName) }
             })
             row.addView(Button(this).apply {
-                text = "DEL"
+                text = getString(R.string.admin_delete)
                 setOnClickListener {
                     val remaining = UsageTracker.getTrackedApps(this@AdminActivity) - pkg
                     UsageTracker.setTrackedApps(this@AdminActivity, remaining)
-                    Toast.makeText(this@AdminActivity, "Removed limit for $appName", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(
+                        this@AdminActivity,
+                        getString(R.string.admin_removed_limit, appName),
+                        Toast.LENGTH_SHORT
+                    ).show()
                     refreshAppList()
                 }
             })
         } else {
             row.addView(Button(this).apply {
-                text = "Add"
+                text = getString(R.string.admin_add)
                 setOnClickListener {
                     val updated = UsageTracker.getTrackedApps(this@AdminActivity) + pkg
                     UsageTracker.setTrackedApps(this@AdminActivity, updated)
@@ -152,20 +156,22 @@ class AdminActivity : Activity() {
             mainHandler.post {
                 if (isFinishing) return@post
                 val message = buildString {
-                    append("Today's usage: ${TimeUtil.formatSeconds(usageSec)}")
+                    append(getString(R.string.admin_today_usage, TimeUtil.formatSeconds(usageSec)))
                     if (tracked) {
                         val limitSec = UsageTracker.getLimitSec(this@AdminActivity, pkg)
-                        append("\nLimit: ${TimeUtil.formatSeconds(limitSec)}")
+                        append("\n")
+                        append(getString(R.string.admin_limit, TimeUtil.formatSeconds(limitSec)))
+                        append("\n")
                         append(
-                            if (usageSec >= limitSec) "\nAlready exceeded today"
-                            else "\nRemaining: ${TimeUtil.formatSeconds(limitSec - usageSec)}"
+                            if (usageSec >= limitSec) getString(R.string.admin_exceeded_today)
+                            else getString(R.string.admin_remaining, TimeUtil.formatSeconds(limitSec - usageSec))
                         )
                     }
                 }
                 AlertDialog.Builder(this)
                     .setTitle(appName)
                     .setMessage(message)
-                    .setPositiveButton("OK", null)
+                    .setPositiveButton(R.string.action_ok, null)
                     .show()
             }
         }.start()
@@ -177,7 +183,10 @@ class AdminActivity : Activity() {
             setPadding(dp(8), dp(8), dp(8), 0)
         }
         val input = EditText(this).apply {
-            hint = "e.g. 1h 30m 45s (bare number = minutes, min ${TimeUtil.formatSeconds(UsageMonitorService.CHECK_INTERVAL_SECONDS)})"
+            hint = getString(
+                R.string.admin_adjust_hint,
+                TimeUtil.formatSeconds(UsageMonitorService.CHECK_INTERVAL_SECONDS)
+            )
             setText(TimeUtil.formatSeconds(UsageTracker.getLimitSec(this@AdminActivity, pkg)))
             setSingleLine(true)
         }
@@ -195,23 +204,30 @@ class AdminActivity : Activity() {
             }, LinearLayout.LayoutParams(0, -2, 1f))
         }
         val dialog = AlertDialog.Builder(this)
-            .setTitle("Daily limit for $appName")
+            .setTitle(getString(R.string.admin_daily_limit_title, appName))
             .setView(content)
-            .setPositiveButton("Set", null)
-            .setNegativeButton("Cancel", null)
+            .setPositiveButton(R.string.action_set, null)
+            .setNegativeButton(R.string.action_cancel, null)
             .create()
         dialog.show()
         dialog.getButton(AlertDialog.BUTTON_POSITIVE)?.setOnClickListener {
             val parsed = TimeUtil.parseDurationSeconds(input.text.toString())
             when {
                 parsed == null ->
-                    input.error = "Invalid, try e.g. 1h 30m 45s"
+                    input.error = getString(R.string.admin_invalid_duration)
                 parsed < UsageMonitorService.CHECK_INTERVAL_SECONDS ->
-                    input.error = "Too short: minimum ${TimeUtil.formatSeconds(UsageMonitorService.CHECK_INTERVAL_SECONDS)} (enforcement runs every ${TimeUtil.formatSeconds(UsageMonitorService.CHECK_INTERVAL_SECONDS)})"
+                    input.error = getString(
+                        R.string.admin_too_short,
+                        TimeUtil.formatSeconds(UsageMonitorService.CHECK_INTERVAL_SECONDS)
+                    )
                 else -> {
                     UsageTracker.setLimitSec(this@AdminActivity, pkg, parsed)
                     UsageMonitorService.startIfReady(this@AdminActivity)
-                    Toast.makeText(this@AdminActivity, "Limit set to ${TimeUtil.formatSeconds(parsed)}", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(
+                        this@AdminActivity,
+                        getString(R.string.admin_limit_set, TimeUtil.formatSeconds(parsed)),
+                        Toast.LENGTH_SHORT
+                    ).show()
                     refreshAppList()
                     dialog.dismiss()
                 }

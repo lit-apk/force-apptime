@@ -22,9 +22,9 @@ class TimeLimitEnforcer {
         fun ensureChannels(context: Context) {
             val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                nm.createNotificationChannel(NotificationChannel(CHANNEL_STATUS, "Status", NotificationManager.IMPORTANCE_LOW))
-                nm.createNotificationChannel(NotificationChannel(CHANNEL_EXCEEDED, "Time Exceeded", NotificationManager.IMPORTANCE_HIGH))
-                nm.createNotificationChannel(NotificationChannel(CHANNEL_MONITOR, "Monitoring", NotificationManager.IMPORTANCE_LOW))
+                nm.createNotificationChannel(NotificationChannel(CHANNEL_STATUS, context.getString(R.string.channel_status), NotificationManager.IMPORTANCE_LOW))
+                nm.createNotificationChannel(NotificationChannel(CHANNEL_EXCEEDED, context.getString(R.string.channel_exceeded), NotificationManager.IMPORTANCE_HIGH))
+                nm.createNotificationChannel(NotificationChannel(CHANNEL_MONITOR, context.getString(R.string.channel_monitor), NotificationManager.IMPORTANCE_LOW))
             }
         }
 
@@ -41,17 +41,27 @@ class TimeLimitEnforcer {
             }
             val anyExceeded = usages.any { it.isExceeded }
             val text = if (anyExceeded) {
-                "Time limit reached for: " + usages.filter { it.isExceeded }.joinToString(", ") { it.appName }
+                context.getString(
+                    R.string.notif_status_exceeded,
+                    usages.filter { it.isExceeded }.joinToString(", ") { it.appName }
+                )
             } else {
-                usages.joinToString(", ") { "${it.appName}: ${TimeUtil.formatSeconds(it.totalUsageSec)} / ${TimeUtil.formatSeconds(it.limitSec)}" }
+                usages.joinToString(", ") {
+                    context.getString(
+                        R.string.notif_status_usage,
+                        it.appName,
+                        TimeUtil.formatSeconds(it.totalUsageSec),
+                        TimeUtil.formatSeconds(it.limitSec)
+                    )
+                }
             }
             val checkedAt = DateFormat.getTimeFormat(context).format(Date())
             val intent = Intent(context, AdminActivity::class.java)
             val pi = PendingIntent.getActivity(context, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
             val notification = Notification.Builder(context, CHANNEL_STATUS)
                 .setSmallIcon(R.drawable.ic_launcher_foreground)
-                .setContentTitle("Force AppTime")
-                .setContentText("$text • checked $checkedAt")
+                .setContentTitle(context.getString(R.string.app_name))
+                .setContentText(context.getString(R.string.notif_status_checked, text, checkedAt))
                 .setContentIntent(pi)
                 .setOngoing(anyExceeded)
                 .build()
@@ -64,8 +74,8 @@ class TimeLimitEnforcer {
             val pi = PendingIntent.getActivity(context, 1, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
             val notification = Notification.Builder(context, CHANNEL_EXCEEDED)
                 .setSmallIcon(R.drawable.ic_launcher_foreground)
-                .setContentTitle("Time Exceeded")
-                .setContentText("Daily limit reached for $appNames")
+                .setContentTitle(context.getString(R.string.notif_exceeded_title))
+                .setContentText(context.getString(R.string.notif_exceeded_text, appNames))
                 .setContentIntent(pi)
                 .setOnlyAlertOnce(true)
                 .setOngoing(true)

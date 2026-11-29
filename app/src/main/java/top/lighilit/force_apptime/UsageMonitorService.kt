@@ -32,8 +32,8 @@ class UsageMonitorService : Service() {
         TimeLimitEnforcer.ensureChannels(this)
         val notification = Notification.Builder(this, TimeLimitEnforcer.CHANNEL_MONITOR)
             .setSmallIcon(R.drawable.ic_launcher_foreground)
-            .setContentTitle("Force AppTime")
-            .setContentText("Monitoring usage limits")
+            .setContentTitle(getString(R.string.app_name))
+            .setContentText(getString(R.string.service_monitoring))
             .setOngoing(true)
             .build()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
