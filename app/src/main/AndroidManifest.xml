@@ -75,6 +75,10 @@
         </service>
 
         <receiver
+            android:name=".RestartReceiver"
+            android:exported="false" />
+
+        <receiver
             android:name=".BootReceiver"
             android:exported="true">
             <intent-filter>

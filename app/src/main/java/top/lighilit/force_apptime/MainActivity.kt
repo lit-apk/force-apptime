@@ -100,6 +100,7 @@ class MainActivity : android.app.Activity() {
         if (!canPostNotifications()) missing += "notifications"
         if (!BackgroundAccess.isUnrestricted(this)) missing += "battery: no restrictions for Force AppTime"
         if (!BackgroundAccess.isBgActivityStartAllowed(this)) missing += "Xiaomi: open new windows while running in the background"
+        if (UsageMonitorService.restartOnTaskRemoved && !BackgroundAccess.isAutostartAllowed(this)) missing += "Xiaomi: Autostart for Force AppTime"
         if (!Settings.canDrawOverlays(this)) missing += "display over other apps for Force AppTime"
         statusText.text = if (missing.isEmpty()) {
             "All set! Monitoring is active."
@@ -128,6 +129,7 @@ class MainActivity : android.app.Activity() {
             !canPostNotifications() -> requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), REQUEST_POST_NOTIFICATIONS)
             !BackgroundAccess.isUnrestricted(this) -> showBatteryHint()
             !BackgroundAccess.isBgActivityStartAllowed(this) -> showBgWindowHint()
+            UsageMonitorService.restartOnTaskRemoved && !BackgroundAccess.isAutostartAllowed(this) -> showAutostartHint()
             !Settings.canDrawOverlays(this) -> showOverlayHint()
             else -> {
                 maybeStartMonitoring()
@@ -161,7 +163,9 @@ class MainActivity : android.app.Activity() {
                     "restrictions Android may kill it and limits stop working.\n\n" +
                     (
                         if (BackgroundAccess.isXiaomi()) {
-                            "On Xiaomi/Redmi/POCO the next page is \"Battery saver\" - choose \"No restrictions\".\n\n"
+                            "On Xiaomi/Redmi/POCO the next page is \"Battery saver\" - choose \"No restrictions\".\n" +
+                                "Also lock Force AppTime in Recents (long-press its card -> Lock) so clearing " +
+                                "Recents does not kill the monitor.\n\n"
                         } else {
                             "On the next page, allow Force AppTime to ignore battery optimizations.\n\n"
                         }
@@ -188,6 +192,23 @@ class MainActivity : android.app.Activity() {
             )
             .setPositiveButton("Open Settings") { _, _ ->
                 BackgroundAccess.markBgWindowAcknowledged(this)
+                BackgroundAccess.openAppSettings(this)
+            }
+            .setNegativeButton("Not now", null)
+            .show()
+    }
+
+    private fun showAutostartHint() {
+        AlertDialog.Builder(this)
+            .setTitle("Enable Autostart")
+            .setMessage(
+                "When task-removal restart is on, the monitor restarts itself after the app is " +
+                    "removed from Recents. On Xiaomi/Redmi/POCO that only works if MIUI/HyperOS " +
+                    "allows the app to autostart.\n\n" +
+                    "Next page: open \"Force AppTime\" -> enable \"Autostart\"."
+            )
+            .setPositiveButton("Open Settings") { _, _ ->
+                BackgroundAccess.markAutostartAcknowledged(this)
                 BackgroundAccess.openAppSettings(this)
             }
             .setNegativeButton("Not now", null)

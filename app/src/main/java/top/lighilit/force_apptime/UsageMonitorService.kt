@@ -1,7 +1,9 @@
 package top.lighilit.force_apptime
 
 import android.Manifest
+import android.app.AlarmManager
 import android.app.Notification
+import android.app.PendingIntent
 import android.app.Service
 import android.app.admin.DevicePolicyManager
 import android.content.ComponentName
@@ -13,6 +15,7 @@ import android.os.Build
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
+import android.os.SystemClock
 
 class UsageMonitorService : Service() {
 
@@ -51,12 +54,51 @@ class UsageMonitorService : Service() {
         super.onDestroy()
     }
 
+    /**
+     * The user swiped the app away from Recents. START_STICKY already asks the system
+     * for a restart, but OEM task removers (MIUI/HyperOS in particular) suppress it, so
+     * also schedule alarms - they survive process death and are still delivered because
+     * a task removal does not put the app into the force-stopped state.
+     */
+    override fun onTaskRemoved(rootIntent: Intent) {
+        if (restartOnTaskRemoved) {
+            scheduleRestart(QUICK_RESTART_DELAY_MS, RESTART_REQUEST_CODE_QUICK)
+            scheduleRestart(SLOW_RESTART_DELAY_MS, RESTART_REQUEST_CODE_SLOW)
+        }
+        super.onTaskRemoved(rootIntent)
+    }
+
+    private fun scheduleRestart(delayMs: Long, requestCode: Int) {
+        val am = getSystemService(AlarmManager::class.java) ?: return
+        val intent = Intent(this, RestartReceiver::class.java)
+        val pi = PendingIntent.getBroadcast(
+            this,
+            requestCode,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_ONE_SHOT
+        )
+        am.set(AlarmManager.ELAPSED_REALTIME_WAKEUP, SystemClock.elapsedRealtime() + delayMs, pi)
+    }
+
     override fun onBind(intent: Intent?): IBinder? = null
 
     companion object {
         const val CHECK_INTERVAL_SECONDS = 5
+
+        /**
+         * Whether the service ensures it keeps working after the app is removed from
+         * Recents (restart alarms scheduled in onTaskRemoved; also honored by
+         * RestartReceiver for stale alarms). Defaults to true; reserved to become a
+         * settings option.
+         */
+        var restartOnTaskRemoved = true
+
         private const val CHECK_INTERVAL_MS = CHECK_INTERVAL_SECONDS * 1000L
         private const val NOTIFICATION_ID = 10
+        private const val QUICK_RESTART_DELAY_MS = 2_000L
+        private const val SLOW_RESTART_DELAY_MS = 30_000L
+        private const val RESTART_REQUEST_CODE_QUICK = 100
+        private const val RESTART_REQUEST_CODE_SLOW = 101
 
         fun start(context: Context) {
             context.startForegroundService(Intent(context, UsageMonitorService::class.java))

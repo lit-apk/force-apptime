@@ -24,6 +24,11 @@ TimeLimitEnforcer ── exceeded? ──▶ BlockActivity (blocking page)
 
 - Usage and limits are stored in **seconds**; legacy millisecond limits
   migrate automatically on first read.
+- The service is kept alive by three layers: `START_STICKY` (system restart
+  after process death), `BootReceiver` (after reboot), and restart alarms
+  scheduled in `onTaskRemoved` (fire even after the OEM's task remover kills
+  the process on swipe-away). On MIUI/HyperOS, also enable Autostart and
+  lock the app in Recents as the setup hints suggest.
 - The exceeded alert is posted once per limit transition
   (`setOnlyAlertOnce` + a set-change guard), not on every poll.
 - `BlockActivity` is launched from the background legally because the app
@@ -32,6 +37,9 @@ TimeLimitEnforcer ── exceeded? ──▶ BlockActivity (blocking page)
 - Two behavior flags are wired for future settings (both default false):
   - `TimeLimitEnforcer.statusNotificationEnabled` - periodic usage ticker notification
   - `BlockActivity.extendHintEnabled` - "extend today's limit" hint + button on the block page
+- `UsageMonitorService.restartOnTaskRemoved` (default true, also reserved as a future
+  setting) switches whether the service restarts itself after the app is removed
+  from Recents.
 
 ## Setup steps (guided by "Continue Setup")
 
@@ -46,7 +54,11 @@ The main screen walks through everything that must be granted once:
 5. **Open new windows while running in the background** (Xiaomi/MIUI only) -
    MIUI/HyperOS gates background-launched activities behind its own per-app
    switch; on MIUI both this and the overlay permission are required
-6. **Display over other apps** - required for the blocking page (on MIUI
+6. **Autostart** (Xiaomi/MIUI only, checked while the task-removal restart
+   mode is on) - allows the restart alarms to relaunch the monitor; verified
+   via the ROM's own hidden `OP_AUTO_START` AppOps constant, with a
+   one-time acknowledgement fallback for ROMs that hide it
+7. **Display over other apps** - required for the blocking page (on MIUI
    alongside step 5)
 
 ## Manage Limits page
@@ -80,7 +92,8 @@ app/src/main/java/top/lighilit/force_apptime/
 ├── TimeUtil.kt             seconds parsing/formatting
 ├── BackgroundAccess.kt     battery-unrestricted request (Xiaomi-aware)
 ├── DeviceAdminReceiver.kt  device admin lifecycle
-└── BootReceiver.kt         restarts monitoring after reboot
+├── BootReceiver.kt         restarts monitoring after reboot
+└── RestartReceiver.kt      restarts monitoring after task removal
 ```
 
 minSdk 30 / targetSdk 36, Kotlin, plain Views (no UI framework), follows
