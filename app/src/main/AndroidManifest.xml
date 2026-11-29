@@ -45,6 +45,12 @@
             android:theme="@style/Theme.Force_apptime" />
 
         <activity
+            android:name=".SettingsActivity"
+            android:exported="false"
+            android:label="Settings"
+            android:theme="@style/Theme.Force_apptime" />
+
+        <activity
             android:name=".BlockActivity"
             android:excludeFromRecents="true"
             android:exported="false"

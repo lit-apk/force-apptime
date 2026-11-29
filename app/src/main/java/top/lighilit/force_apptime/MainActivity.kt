@@ -7,13 +7,16 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.res.ColorStateList
 import android.graphics.drawable.Drawable
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
+import android.util.TypedValue
 import android.view.Gravity
 import android.widget.Button
+import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -35,19 +38,34 @@ class MainActivity : android.app.Activity() {
         val scroll = ScrollView(this).apply {
             isFillViewport = true
         }
-        val root = LinearLayout(this).apply {
+        val column = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER
-            setPadding(32, 64, 32, 64)
+        }
+        val header = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(20), dp(16), dp(12), dp(8))
         }
         val title = TextView(this).apply {
             text = "Force AppTime"
             textSize = 28f
-            setPadding(0, 0, 0, 24)
+        }
+        header.addView(title, LinearLayout.LayoutParams(0, -2, 1f))
+        header.addView(ImageButton(this).apply {
+            setImageResource(R.drawable.ic_settings)
+            background = null
+            contentDescription = "Settings"
+            imageTintList = primaryTextTint()
+            setOnClickListener { startActivity(Intent(this@MainActivity, SettingsActivity::class.java)) }
+        }, LinearLayout.LayoutParams(dp(48), dp(48)))
+        val content = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setPadding(dp(24), dp(8), dp(24), dp(32))
         }
         statusText = TextView(this).apply {
             textSize = 16f
-            setPadding(0, 0, 0, 24)
+            setPadding(0, 0, 0, dp(16))
             gravity = Gravity.CENTER
         }
         setupButton = Button(this).apply {
@@ -59,11 +77,12 @@ class MainActivity : android.app.Activity() {
             text = "Manage Limits"
             setOnClickListener { startActivity(Intent(this@MainActivity, AdminActivity::class.java)) }
         }
-        root.addView(title)
-        root.addView(statusText)
-        root.addView(setupButton)
-        root.addView(adminBtn)
-        scroll.addView(root, LinearLayout.LayoutParams(-1, -2))
+        content.addView(statusText)
+        content.addView(setupButton)
+        content.addView(adminBtn)
+        column.addView(header)
+        column.addView(content, LinearLayout.LayoutParams(-1, 0, 1f))
+        scroll.addView(column, LinearLayout.LayoutParams(-1, -1))
         setContentView(scroll)
         TimeLimitEnforcer.ensureChannels(this)
     }
@@ -100,7 +119,7 @@ class MainActivity : android.app.Activity() {
         if (!canPostNotifications()) missing += "notifications"
         if (!BackgroundAccess.isUnrestricted(this)) missing += "battery: no restrictions for Force AppTime"
         if (!BackgroundAccess.isBgActivityStartAllowed(this)) missing += "Xiaomi: open new windows while running in the background"
-        if (UsageMonitorService.restartOnTaskRemoved && !BackgroundAccess.isAutostartAllowed(this)) missing += "Xiaomi: Autostart for Force AppTime"
+        if (AppSettings.restartOnTaskRemoved(this) && !BackgroundAccess.isAutostartAllowed(this)) missing += "Xiaomi: Autostart for Force AppTime"
         if (!Settings.canDrawOverlays(this)) missing += "display over other apps for Force AppTime"
         statusText.text = if (missing.isEmpty()) {
             "All set! Monitoring is active."
@@ -129,7 +148,7 @@ class MainActivity : android.app.Activity() {
             !canPostNotifications() -> requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), REQUEST_POST_NOTIFICATIONS)
             !BackgroundAccess.isUnrestricted(this) -> showBatteryHint()
             !BackgroundAccess.isBgActivityStartAllowed(this) -> showBgWindowHint()
-            UsageMonitorService.restartOnTaskRemoved && !BackgroundAccess.isAutostartAllowed(this) -> showAutostartHint()
+            AppSettings.restartOnTaskRemoved(this) && !BackgroundAccess.isAutostartAllowed(this) -> showAutostartHint()
             !Settings.canDrawOverlays(this) -> showOverlayHint()
             else -> {
                 maybeStartMonitoring()
@@ -246,6 +265,15 @@ class MainActivity : android.app.Activity() {
             updateStatus()
             maybeStartMonitoring()
         }
+    }
+
+    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
+
+    private fun primaryTextTint(): ColorStateList {
+        val typed = TypedValue()
+        theme.resolveAttribute(android.R.attr.textColorPrimary, typed, true)
+        return if (typed.resourceId != 0) getColorStateList(typed.resourceId)
+        else ColorStateList.valueOf(typed.data)
     }
 
     companion object {

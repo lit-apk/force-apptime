@@ -34,12 +34,6 @@ TimeLimitEnforcer ── exceeded? ──▶ BlockActivity (blocking page)
 - `BlockActivity` is launched from the background legally because the app
   holds `SYSTEM_ALERT_WINDOW`, which exempts it from background
   activity-launch restrictions.
-- Two behavior flags are wired for future settings (both default false):
-  - `TimeLimitEnforcer.statusNotificationEnabled` - periodic usage ticker notification
-  - `BlockActivity.extendHintEnabled` - "extend today's limit" hint + button on the block page
-- `UsageMonitorService.restartOnTaskRemoved` (default true, also reserved as a future
-  setting) switches whether the service restarts itself after the app is removed
-  from Recents.
 
 ## Setup steps (guided by "Continue Setup")
 
@@ -85,6 +79,8 @@ Requires an Android SDK (see `local.properties`) and a JDK (11+).
 app/src/main/java/top/lighilit/force_apptime/
 ├── MainActivity.kt          setup wizard + status
 ├── AdminActivity.kt        Manage Limits page
+├── SettingsActivity.kt     Settings page (behavior toggles)
+├── AppSettings.kt          persisted settings storage
 ├── BlockActivity.kt        full-screen "Time Exceeded" page
 ├── UsageMonitorService.kt  foreground service, 5s enforcement poll
 ├── UsageTracker.kt         limits storage + usage stats/events queries

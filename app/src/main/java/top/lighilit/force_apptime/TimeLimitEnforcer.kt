@@ -19,12 +19,6 @@ class TimeLimitEnforcer {
         private const val NOTIFICATION_STATUS = 1
         private const val NOTIFICATION_EXCEEDED = 2
 
-        /**
-         * Whether the periodic status notification (per-app usage/limit ticker) is shown.
-         * Defaults to false; reserved to become a settings option.
-         */
-        var statusNotificationEnabled = false
-
         fun ensureChannels(context: Context) {
             val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -36,7 +30,7 @@ class TimeLimitEnforcer {
 
         fun showStatusNotification(context: Context) {
             val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-            if (!statusNotificationEnabled) {
+            if (!AppSettings.statusNotificationEnabled(context)) {
                 nm.cancel(NOTIFICATION_STATUS)
                 return
             }

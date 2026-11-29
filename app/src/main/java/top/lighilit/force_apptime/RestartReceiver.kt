@@ -11,7 +11,7 @@ import android.content.Intent
  */
 class RestartReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        if (!UsageMonitorService.restartOnTaskRemoved) return
+        if (!AppSettings.restartOnTaskRemoved(context)) return
         UsageMonitorService.startIfReady(context)
     }
 }

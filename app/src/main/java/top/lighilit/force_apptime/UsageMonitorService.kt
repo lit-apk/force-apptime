@@ -61,7 +61,7 @@ class UsageMonitorService : Service() {
      * a task removal does not put the app into the force-stopped state.
      */
     override fun onTaskRemoved(rootIntent: Intent) {
-        if (restartOnTaskRemoved) {
+        if (AppSettings.restartOnTaskRemoved(this)) {
             scheduleRestart(QUICK_RESTART_DELAY_MS, RESTART_REQUEST_CODE_QUICK)
             scheduleRestart(SLOW_RESTART_DELAY_MS, RESTART_REQUEST_CODE_SLOW)
         }
@@ -84,14 +84,6 @@ class UsageMonitorService : Service() {
 
     companion object {
         const val CHECK_INTERVAL_SECONDS = 5
-
-        /**
-         * Whether the service ensures it keeps working after the app is removed from
-         * Recents (restart alarms scheduled in onTaskRemoved; also honored by
-         * RestartReceiver for stale alarms). Defaults to true; reserved to become a
-         * settings option.
-         */
-        var restartOnTaskRemoved = true
 
         private const val CHECK_INTERVAL_MS = CHECK_INTERVAL_SECONDS * 1000L
         private const val NOTIFICATION_ID = 10

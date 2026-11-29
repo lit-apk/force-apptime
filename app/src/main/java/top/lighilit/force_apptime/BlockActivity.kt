@@ -26,12 +26,6 @@ class BlockActivity : Activity() {
     companion object {
         private const val EXTRA_APP_NAMES = "app_names"
 
-        /**
-         * Whether the block page shows the "extend today's limit" hint and the
-         * "Open Force AppTime" button. Defaults to false; reserved to become a settings option.
-         */
-        var extendHintEnabled = false
-
         var isShowing = false
             private set
 
@@ -69,6 +63,7 @@ class BlockActivity : Activity() {
     }
 
     private fun buildUi(names: String): View {
+        val extendHintEnabled = AppSettings.extendHintEnabled(this)
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
